@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rohith Kumar Vavilapalli — Data Science · AI/ML · Python Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f1a;
+    --bg-panel:#121729;
+    --bg-panel-2:#171d33;
+    --ink:#e9ecf4;
+    --ink-dim:#9aa3bd;
+    --ink-faint:#5c6480;
+    --line:rgba(233,236,244,0.09);
+    --line-strong:rgba(233,236,244,0.16);
+    --amber:#ffb454;
+    --mint:#5eead4;
+    --sky:#7fb2ff;
+    --rose:#ff8383;
+    --radius:14px;
+    --disp:'Space Grotesk', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+    --body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit; text-decoration:none;}
+  ::selection{background:var(--amber); color:#0b0f1a;}
+  img{max-width:100%; display:block;}
+
+  /* background texture */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(233,236,244,0.06) 1px, transparent 0);
+    background-size:26px 26px;
+    pointer-events:none;
+    z-index:0;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px; position:relative; z-index:1;}
+
+  /* ---------- eyebrow / section heads ---------- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.12em;
+    color:var(--amber);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+    text-transform:uppercase;
+  }
+  .eyebrow::before{content:'▸'; color:var(--ink-faint);}
+  .section-title{
+    font-family:var(--disp);
+    font-weight:600;
+    font-size:clamp(28px,3.6vw,42px);
+    letter-spacing:-0.01em;
+    margin-bottom:14px;
+  }
+  .section-lede{
+    color:var(--ink-dim);
+    max-width:620px;
+    font-size:16px;
+    margin-bottom:48px;
+  }
+  section{
+    position:relative;
+    padding:110px 0;
+    border-bottom:1px solid var(--line);
+  }
+
+  /* ---------- progress rail (signature element) ---------- */
+  .rail{
+    position:fixed;
+    left:28px;
+    top:0;
+    bottom:0;
+    width:34px;
+    z-index:50;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    pointer-events:none;
+  }
+  .rail-track{
+    position:relative;
+    width:2px;
+    flex:1;
+    margin:120px 0;
+    background:var(--line-strong);
+    border-radius:2px;
+    overflow:visible;
+  }
+  .rail-fill{
+    position:absolute;
+    top:0; left:0; width:100%;
+    height:0%;
+    background:linear-gradient(180deg, var(--mint), var(--amber));
+    border-radius:2px;
+    transition:height .12s linear;
+  }
+  .rail-node{
+    position:absolute;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--bg-panel-2);
+    border:2px solid var(--ink-faint);
+    pointer-events:auto;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .rail-node.active{
+    border-color:var(--amber);
+    background:var(--amber);
+    box-shadow:0 0 0 5px rgba(255,180,84,0.15);
+  }
+  .rail-node .tip{
+    position:absolute;
+    left:20px; top:50%; transform:translateY(-50%);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--ink-dim);
+    white-space:nowrap;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    padding:4px 8px;
+    border-radius:6px;
+    opacity:0;
+    transition:.2s;
+  }
+  .rail-node:hover .tip, .rail-node.active .tip{opacity:1;}
+  @media (max-width: 980px){ .rail{display:none;} }
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:fixed; top:0; left:0; right:0; z-index:40;
+    background:rgba(11,15,26,0.72);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto; padding:16px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{
+    font-family:var(--mono); font-size:14px; color:var(--ink);
+    display:flex; align-items:center; gap:8px;
+  }
+  .brand .dot{width:8px; height:8px; border-radius:50%; background:var(--mint); box-shadow:0 0 8px var(--mint);}
+  .nav-links{display:flex; gap:26px; font-family:var(--mono); font-size:13px; color:var(--ink-dim);}
+  .nav-links a:hover{color:var(--amber);}
+  @media (max-width:760px){ .nav-links{display:none;} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding-top:120px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:60px;
+    align-items:center;
+  }
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;} }
+  .hero-eyebrow{
+    font-family:var(--mono); font-size:13px; color:var(--mint);
+    letter-spacing:.1em; margin-bottom:22px; text-transform:uppercase;
+  }
+  .hero h1{
+    font-family:var(--disp);
+    font-weight:700;
+    font-size:clamp(38px,6vw,68px);
+    line-height:1.02;
+    letter-spacing:-0.02em;
+    margin-bottom:20px;
+  }
+  .hero-role{
+    font-family:var(--mono);
+    font-size:clamp(16px,2vw,20px);
+    color:var(--amber);
+    margin-bottom:26px;
+    min-height:28px;
+  }
+  .hero-role .cursor{display:inline-block; width:9px; background:var(--amber); margin-left:2px; animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .hero p.lede{
+    color:var(--ink-dim);
+    font-size:17px;
+    max-width:520px;
+    margin-bottom:36px;
+  }
+  .cta-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.03em;
+    padding:13px 22px;
+    border-radius:10px;
+    border:1px solid var(--line-strong);
+    display:inline-flex; align-items:center; gap:8px;
+    transition:.2s;
+  }
+  .btn-primary{background:var(--amber); color:#0b0f1a; border-color:var(--amber); font-weight:600;}
+  .btn-primary:hover{background:#ffc172; transform:translateY(-2px);}
+  .btn-ghost{color:var(--ink); background:transparent;}
+  .btn-ghost:hover{border-color:var(--mint); color:var(--mint); transform:translateY(-2px);}
+
+  /* hero visual: neural mesh */
+  .hero-visual{
+    position:relative;
+    aspect-ratio:1/1;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:radial-gradient(circle at 30% 20%, rgba(94,234,212,0.08), transparent 60%), var(--bg-panel);
+    overflow:hidden;
+  }
+  .hero-visual svg{width:100%; height:100%;}
+  .hero-visual .tag{
+    position:absolute; bottom:14px; left:14px;
+    font-family:var(--mono); font-size:11px; color:var(--ink-faint);
+    background:rgba(11,15,26,0.6); padding:4px 8px; border-radius:6px; border:1px solid var(--line);
+  }
+
+  /* ---------- who i am ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:56px;
+    align-items:start;
+  }
+  @media (max-width:900px){ .about-grid{grid-template-columns:1fr;} }
+  .about-text p{color:var(--ink-dim); font-size:16px; margin-bottom:18px; max-width:560px;}
+  .about-text strong{color:var(--ink); font-weight:600;}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .stat-card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 20px;
+  }
+  .stat-card .num{
+    font-family:var(--disp); font-size:30px; font-weight:700; color:var(--mint);
+  }
+  .stat-card .label{
+    font-family:var(--mono); font-size:12px; color:var(--ink-dim); margin-top:6px; letter-spacing:.03em;
+  }
+
+  /* ---------- skills ---------- */
+  .skills-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:22px;}
+  @media (max-width:760px){ .skills-grid{grid-template-columns:1fr;} }
+  .skill-card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px;
+  }
+  .skill-card .cat-head{
+    display:flex; align-items:center; gap:10px; margin-bottom:16px;
+  }
+  .skill-card .cat-head .sw{width:10px; height:10px; border-radius:3px;}
+  .skill-card h4{font-family:var(--mono); font-size:13px; letter-spacing:.06em; color:var(--ink-dim); text-transform:uppercase;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    font-family:var(--mono); font-size:12.5px;
+    padding:7px 12px;
+    border-radius:7px;
+    border:1px solid var(--line-strong);
+    color:var(--ink);
+    background:var(--bg-panel-2);
+    transition:.15s;
+  }
+  .chip:hover{border-color:var(--amber); color:var(--amber); transform:translateY(-1px);}
+
+  /* ---------- projects ---------- */
+  .project-card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:56px;
+  }
+  .project-card:last-child{margin-bottom:0;}
+  .term-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:14px 18px;
+    background:var(--bg-panel-2);
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:12px; color:var(--ink-faint);
+  }
+  .term-bar .dots{display:flex; gap:6px; margin-right:10px;}
+  .term-bar .dots span{width:10px; height:10px; border-radius:50%; background:var(--ink-faint); opacity:.5;}
+  .term-bar .dots span:nth-child(1){background:var(--rose); opacity:.8;}
+  .term-bar .dots span:nth-child(2){background:var(--amber); opacity:.8;}
+  .term-bar .dots span:nth-child(3){background:var(--mint); opacity:.8;}
+
+  .project-visual{
+    padding:30px;
+    background:
+      radial-gradient(circle at 85% 10%, rgba(127,178,255,0.07), transparent 55%),
+      var(--bg-panel);
+  }
+  .project-visual svg{width:100%; height:auto; display:block;}
+
+  .project-body{padding:32px 34px 38px;}
+  .project-title-row{
+    display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;
+    margin-bottom:8px;
+  }
+  .project-title-row h3{font-family:var(--disp); font-size:26px; font-weight:600;}
+  .outcome-badge{
+    font-family:var(--mono); font-size:12px;
+    color:var(--mint); border:1px solid rgba(94,234,212,0.35);
+    background:rgba(94,234,212,0.08);
+    padding:6px 12px; border-radius:20px; white-space:nowrap;
+  }
+  .stack-row{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 24px;}
+  .stack-chip{
+    font-family:var(--mono); font-size:11.5px; color:var(--sky);
+    border:1px solid rgba(127,178,255,0.3); background:rgba(127,178,255,0.06);
+    padding:5px 10px; border-radius:6px;
+  }
+  .pcs-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:26px;
+  }
+  @media (max-width:760px){ .pcs-grid{grid-template-columns:1fr;} }
+  .pcs-block h5{
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-faint); margin-bottom:8px;
+  }
+  .pcs-block p, .pcs-block ul{color:var(--ink-dim); font-size:14.5px;}
+  .pcs-block ul{padding-left:18px;}
+  .pcs-block li{margin-bottom:5px;}
+  .pcs-block.problem h5{color:var(--rose);}
+  .pcs-block.solution h5{color:var(--mint);}
+
+  /* ---------- experience ---------- */
+  .timeline{position:relative; padding-left:34px;}
+  .timeline::before{
+    content:''; position:absolute; left:6px; top:6px; bottom:6px; width:2px;
+    background:linear-gradient(180deg, var(--mint), var(--amber));
+  }
+  .tl-item{position:relative; margin-bottom:44px;}
+  .tl-item:last-child{margin-bottom:0;}
+  .tl-item::before{
+    content:''; position:absolute; left:-34px; top:4px; width:13px; height:13px; border-radius:50%;
+    background:var(--bg); border:3px solid var(--amber);
+  }
+  .tl-head{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;}
+  .tl-head h3{font-family:var(--disp); font-size:20px; font-weight:600;}
+  .tl-date{font-family:var(--mono); font-size:12.5px; color:var(--amber);}
+  .tl-org{font-family:var(--mono); font-size:13px; color:var(--ink-dim); margin-bottom:10px;}
+  .tl-item p{color:var(--ink-dim); font-size:15px; max-width:640px;}
+
+  /* ---------- education ---------- */
+  .edu-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  @media (max-width:900px){ .edu-grid{grid-template-columns:1fr;} }
+  .edu-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px;
+  }
+  .edu-card .yr{font-family:var(--mono); font-size:12px; color:var(--mint); margin-bottom:10px;}
+  .edu-card h4{font-family:var(--disp); font-size:18px; margin-bottom:6px;}
+  .edu-card .deg{color:var(--ink-dim); font-size:13.5px; margin-bottom:10px;}
+  .edu-card .loc{font-family:var(--mono); font-size:11.5px; color:var(--ink-faint);}
+
+  /* ---------- certifications ---------- */
+  .cert-list{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:760px){ .cert-list{grid-template-columns:1fr;} }
+  .cert-item{
+    display:flex; align-items:flex-start; gap:12px;
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; font-size:14.5px; color:var(--ink-dim);
+  }
+  .cert-item .ic{color:var(--amber); font-family:var(--mono); font-size:15px; margin-top:1px;}
+
+  /* ---------- github ---------- */
+  .gh-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:20px;
+    padding:44px; display:flex; justify-content:space-between; align-items:center; gap:30px; flex-wrap:wrap;
+  }
+  .gh-card .cmd{
+    font-family:var(--mono); font-size:14px; color:var(--mint); background:var(--bg-panel-2);
+    border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin-top:16px; display:inline-block;
+  }
+  .gh-card .cmd::before{content:'$ '; color:var(--ink-faint);}
+
+  /* ---------- contact / footer ---------- */
+  footer{padding:90px 0 50px;}
+  .contact-grid{
+    display:grid; grid-template-columns:1.3fr 1fr; gap:50px; align-items:start; margin-bottom:60px;
+  }
+  @media (max-width:900px){ .contact-grid{grid-template-columns:1fr;} }
+  .contact-links{display:flex; flex-direction:column; gap:14px;}
+  .contact-links a{
+    font-family:var(--mono); font-size:15px; color:var(--ink); display:flex; align-items:center; gap:12px;
+    padding:14px 18px; border:1px solid var(--line); border-radius:10px; background:var(--bg-panel);
+    transition:.2s;
+  }
+  .contact-links a:hover{border-color:var(--amber); color:var(--amber); transform:translateX(4px);}
+  .foot-note{
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-family:var(--mono); font-size:12px; color:var(--ink-faint);
+    border-top:1px solid var(--line); padding-top:24px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  :focus-visible{outline:2px solid var(--amber); outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <div class="rail-track">
+    <div class="rail-fill" id="railFill"></div>
+    <!-- nodes injected by JS -->
+  </div>
+</div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="dot"></span> rohith.vavilapalli</div>
+    <nav class="nav-links">
+      <a href="#about">who-i-am</a>
+      <a href="#skills">skills</a>
+      <a href="#projects">projects</a>
+      <a href="#experience">experience</a>
+      <a href="#contact">contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero" data-label="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-eyebrow">// entry-level software · data science · ai/ml</div>
+      <h1>Rohith Kumar<br>Vavilapalli</h1>
+      <div class="hero-role" id="typedRole">Software Developer<span class="cursor">&nbsp;</span></div>
+      <p class="lede">Computer Science (Data Science) undergraduate who builds working things with Python — from computer-vision pipelines to full-stack ordering platforms. Two internships in, seeking an entry-level role in Software Engineering, Data Science, or AI/ML.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#projects">View Projects →</a>
+        <a class="btn btn-ghost" href="mailto:vavilapallirohithkumar@gmail.com">Get In Touch</a>
+        <a class="btn btn-ghost" href="https://github.com/vavilapalli-rohith" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5eead4" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#ffb454" stop-opacity="0.5"/>
+          </linearGradient>
+        </defs>
+        <g id="meshEdges" stroke="url(#edgeGrad)" stroke-width="1" fill="none"></g>
+        <g id="meshNodes"></g>
+      </svg>
+      <div class="tag">model.fit(experience, growth)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHO I AM ================= -->
+<section id="about" data-label="who-i-am">
+  <div class="wrap about-grid">
+    <div class="about-text">
+      <div class="eyebrow">01 — who i am</div>
+      <h2 class="section-title">Curious by default, hands-on by habit.</h2>
+      <p>I'm a <strong>B.Tech Computer Science Engineering (Data Science)</strong> student at Raghu Engineering College, Visakhapatnam — currently in the class of 2027. My work sits at the intersection of <strong>Python, Machine Learning, Computer Vision, and Natural Language Processing</strong>, and I like taking ideas from a Jupyter notebook to something that actually runs.</p>
+      <p>That's shown up as internships in data preprocessing and predictive modeling, a suite of self-built AI applications spanning vision, language, and audio, and a full-stack ordering platform built to solve a real queueing problem for local retail stores.</p>
+      <p>Right now I'm looking for an <strong>entry-level opportunity in Software Engineering, Data Science, Artificial Intelligence, or Machine Learning</strong> — somewhere I can keep shipping and keep learning.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">8.65</div><div class="label">CGPA / 10.0 — B.Tech CSE (DS)</div></div>
+      <div class="stat-card"><div class="num">2</div><div class="label">Data Science internships</div></div>
+      <div class="stat-card"><div class="num">3</div><div class="label">Featured end-to-end projects</div></div>
+      <div class="stat-card"><div class="num">2023</div><div class="label">Started B.Tech, class of 2027</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SKILLS ================= -->
+<section id="skills" data-label="skills">
+  <div class="wrap">
+    <div class="eyebrow">02 — technical skills</div>
+    <h2 class="section-title">What I build with</h2>
+    <p class="section-lede">A Python-first stack for data work, modeling, and computer vision — plus the web fundamentals and tooling to ship it.</p>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="cat-head"><span class="sw" style="background:var(--amber)"></span><h4>Programming</h4></div>
+        <div class="chip-row">
+          <span class="chip">Python</span><span class="chip">Java</span><span class="chip">C</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="cat-head"><span class="sw" style="background:var(--mint)"></span><h4>Data Science &amp; AI</h4></div>
+        <div class="chip-row">
+          <span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Scikit-learn</span>
+          <span class="chip">Matplotlib</span><span class="chip">Seaborn</span><span class="chip">Machine Learning</span>
+          <span class="chip">Data Analysis</span><span class="chip">Data Visualization</span>
+          <span class="chip">Computer Vision</span><span class="chip">NLP</span><span class="chip">OpenCV</span><span class="chip">YOLO</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="cat-head"><span class="sw" style="background:var(--sky)"></span><h4>Web Technologies</h4></div>
+        <div class="chip-row">
+          <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="cat-head"><span class="sw" style="background:var(--rose)"></span><h4>Tools &amp; IDEs</h4></div>
+        <div class="chip-row">
+          <span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">Jupyter Notebook</span><span class="chip">VS Code</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROJECTS ================= -->
+<section id="projects" data-label="projects">
+  <div class="wrap">
+    <div class="eyebrow">03 — featured projects</div>
+    <h2 class="section-title">Things I've shipped</h2>
+    <p class="section-lede">Three projects that show the range: applied AI across vision/language/audio, an end-to-end analytics workflow, and a production-style full-stack platform.</p>
+
+    <!-- Project 1 -->
+    <div class="project-card">
+      <div class="term-bar"><div class="dots"><span></span><span></span><span></span></div> ~/projects/ai-based-applications-suite</div>
+      <div class="project-visual">
+        <svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="320" rx="14" fill="#171d33" stroke="#232a45"/>
+          <!-- quadrant 1: object detection -->
+          <g transform="translate(20,20)">
+            <rect width="410" height="130" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <rect x="18" y="18" width="120" height="94" rx="4" fill="none" stroke="#ffb454" stroke-width="2"/>
+            <text x="18" y="14" fill="#ffb454" font-family="JetBrains Mono" font-size="10">person 0.94</text>
+            <rect x="150" y="40" width="90" height="70" rx="4" fill="none" stroke="#5eead4" stroke-width="2"/>
+            <text x="150" y="36" fill="#5eead4" font-family="JetBrains Mono" font-size="10">object 0.88</text>
+            <text x="18" y="128" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">Object Detection &amp; Tracking · OpenCV / YOLO</text>
+          </g>
+          <!-- quadrant 2: NLP chatbot -->
+          <g transform="translate(450,20)">
+            <rect width="430" height="130" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <rect x="18" y="16" width="220" height="30" rx="14" fill="#1c2340"/>
+            <text x="30" y="36" fill="#c7cde3" font-family="JetBrains Mono" font-size="10">How do I reset my order?</text>
+            <rect x="120" y="58" width="290" height="30" rx="14" fill="#26365a"/>
+            <text x="132" y="78" fill="#7fb2ff" font-family="JetBrains Mono" font-size="10">Sure — here are the steps →</text>
+            <text x="18" y="118" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">FAQ Chatbot + AI Language Translation · NLP / NLTK</text>
+          </g>
+          <!-- quadrant 3: music generation -->
+          <g transform="translate(20,168)">
+            <rect width="410" height="130" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <polyline points="20,90 45,60 70,100 95,50 120,85 145,40 170,95 195,65 220,105 245,55 270,90 295,45 320,80 345,60 370,95 390,70" fill="none" stroke="#ff8383" stroke-width="2"/>
+            <text x="18" y="120" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">Automated Music Generation · Generative AI / Music21</text>
+          </g>
+          <!-- quadrant 4: tkinter shell -->
+          <g transform="translate(450,168)">
+            <rect width="430" height="130" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <rect x="18" y="18" width="180" height="20" rx="4" fill="#1c2340"/>
+            <rect x="18" y="46" width="120" height="20" rx="4" fill="#1c2340"/>
+            <rect x="150" y="46" width="48" height="20" rx="4" fill="#5eead4" opacity="0.25"/>
+            <circle cx="330" cy="60" r="34" fill="none" stroke="#ffb454" stroke-width="2"/>
+            <text x="18" y="118" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">Unified Desktop Shell · Python / Tkinter</text>
+          </g>
+        </svg>
+      </div>
+      <div class="project-body">
+        <div class="project-title-row">
+          <h3>AI-Based Applications Suite</h3>
+          <span class="outcome-badge">4 AI modules, 1 shell</span>
+        </div>
+        <div class="stack-row">
+          <span class="stack-chip">Python</span><span class="stack-chip">OpenCV</span><span class="stack-chip">NLP</span>
+          <span class="stack-chip">Scikit-learn</span><span class="stack-chip">NLTK</span><span class="stack-chip">Music21</span><span class="stack-chip">Tkinter</span>
+        </div>
+        <div class="pcs-grid">
+          <div class="pcs-block problem">
+            <h5>Problem</h5>
+            <p>Most beginner AI projects stop at a single notebook demo — they don't show whether someone can apply AI across different data types (image, text, audio) inside one usable application.</p>
+          </div>
+          <div class="pcs-block solution">
+            <h5>Solution</h5>
+            <p>Built a single desktop suite that bundles four independent AI capabilities behind one Tkinter interface, so each model is exercised through a real interaction rather than a script.</p>
+          </div>
+          <div class="pcs-block">
+            <h5>Key functionality</h5>
+            <ul>
+              <li>Object detection &amp; tracking on live/video input</li>
+              <li>AI-driven language translation</li>
+              <li>FAQ chatbot with NLP-based intent matching</li>
+              <li>Automated music generation using generative AI principles</li>
+            </ul>
+          </div>
+          <div class="pcs-block">
+            <h5>Outcome</h5>
+            <p>A working, end-to-end demonstration of applied computer vision, NLP, and generative AI in one codebase — evidence of range across the AI/ML stack, not just one narrow model.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="project-card">
+      <div class="term-bar"><div class="dots"><span></span><span></span><span></span></div> ~/projects/data-science-analytics</div>
+      <div class="project-visual">
+        <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="300" rx="14" fill="#171d33" stroke="#232a45"/>
+          <!-- bar chart -->
+          <g transform="translate(30,30)">
+            <rect width="260" height="230" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <text x="16" y="24" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">feature_importance.png</text>
+            <g stroke="#2a3151"><line x1="16" y1="200" x2="244" y2="200"/></g>
+            <rect x="30" y="130" width="24" height="70" fill="#5eead4"/>
+            <rect x="66" y="90" width="24" height="110" fill="#5eead4"/>
+            <rect x="102" y="60" width="24" height="140" fill="#ffb454"/>
+            <rect x="138" y="110" width="24" height="90" fill="#5eead4"/>
+            <rect x="174" y="150" width="24" height="50" fill="#5eead4"/>
+          </g>
+          <!-- scatter -->
+          <g transform="translate(320,30)">
+            <rect width="260" height="230" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <text x="16" y="24" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">cluster_scatter.png</text>
+            <g fill="#7fb2ff">
+              <circle cx="60" cy="150" r="4"/><circle cx="80" cy="170" r="4"/><circle cx="70" cy="130" r="4"/>
+              <circle cx="95" cy="160" r="4"/><circle cx="55" cy="180" r="4"/>
+            </g>
+            <g fill="#ff8383">
+              <circle cx="170" cy="80" r="4"/><circle cx="190" cy="60" r="4"/><circle cx="160" cy="60" r="4"/>
+              <circle cx="200" cy="90" r="4"/><circle cx="180" cy="100" r="4"/>
+            </g>
+            <g fill="#ffb454">
+              <circle cx="150" cy="180" r="4"/><circle cx="130" cy="200" r="4"/><circle cx="170" cy="200" r="4"/>
+            </g>
+          </g>
+          <!-- line/eda -->
+          <g transform="translate(610,30)">
+            <rect width="260" height="230" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <text x="16" y="24" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">model_accuracy.png</text>
+            <polyline points="20,190 50,160 80,170 110,120 140,130 170,80 200,90 230,50" fill="none" stroke="#5eead4" stroke-width="2.5"/>
+            <text x="20" y="205" fill="#5c6480" font-family="JetBrains Mono" font-size="9">epochs →</text>
+          </g>
+        </svg>
+      </div>
+      <div class="project-body">
+        <div class="project-title-row">
+          <h3>Data Science Analytics Project</h3>
+          <span class="outcome-badge">Preprocess → EDA → Model</span>
+        </div>
+        <div class="stack-row">
+          <span class="stack-chip">Python</span><span class="stack-chip">Pandas</span><span class="stack-chip">NumPy</span>
+          <span class="stack-chip">Matplotlib</span><span class="stack-chip">Seaborn</span><span class="stack-chip">Scikit-learn</span>
+        </div>
+        <div class="pcs-grid">
+          <div class="pcs-block problem">
+            <h5>Problem</h5>
+            <p>Raw, high-dimensional datasets are noisy and hard to interpret directly — the real business value is locked behind cleaning, structure, and analysis.</p>
+          </div>
+          <div class="pcs-block solution">
+            <h5>Solution</h5>
+            <p>Ran a full analytics workflow — from data preprocessing through exploratory analysis to predictive modeling — to turn a high-dimensional dataset into decision-ready insight.</p>
+          </div>
+          <div class="pcs-block">
+            <h5>Key functionality</h5>
+            <ul>
+              <li>Data cleaning and preprocessing pipeline</li>
+              <li>Exploratory data analysis with Matplotlib &amp; Seaborn</li>
+              <li>Predictive modeling with Scikit-learn</li>
+              <li>Insight extraction from high-dimensional features</li>
+            </ul>
+          </div>
+          <div class="pcs-block">
+            <h5>Outcome</h5>
+            <p>A repeatable, end-to-end analytics pipeline that converts raw data into business insight — the same workflow used in real-world data science roles.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="project-card">
+      <div class="term-bar"><div class="dots"><span></span><span></span><span></span></div> ~/projects/drop-the-queue</div>
+      <div class="project-visual">
+        <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="300" rx="14" fill="#171d33" stroke="#232a45"/>
+          <!-- flow -->
+          <g transform="translate(40,40)">
+            <rect width="180" height="70" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <text x="90" y="30" text-anchor="middle" fill="#e9ecf4" font-family="JetBrains Mono" font-size="12">Customer Order</text>
+            <text x="90" y="50" text-anchor="middle" fill="#5c6480" font-family="JetBrains Mono" font-size="10">real-time submit</text>
+          </g>
+          <path d="M220,75 H300" stroke="#ffb454" stroke-width="2" marker-end="url(#arrow)"/>
+          <g transform="translate(300,40)">
+            <rect width="180" height="70" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <text x="90" y="30" text-anchor="middle" fill="#e9ecf4" font-family="JetBrains Mono" font-size="12">Kitchen Queue</text>
+            <text x="90" y="50" text-anchor="middle" fill="#5c6480" font-family="JetBrains Mono" font-size="10">live processing</text>
+          </g>
+          <path d="M480,75 H560" stroke="#ffb454" stroke-width="2" marker-end="url(#arrow)"/>
+          <g transform="translate(560,40)">
+            <rect width="180" height="70" rx="10" fill="#0f1424" stroke="#2a3151"/>
+            <text x="90" y="30" text-anchor="middle" fill="#e9ecf4" font-family="JetBrains Mono" font-size="12">Order Ready</text>
+            <text x="90" y="50" text-anchor="middle" fill="#5c6480" font-family="JetBrains Mono" font-size="10">notify customer</text>
+          </g>
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#ffb454"/>
+            </marker>
+          </defs>
+          <!-- wait time bar comparison -->
+          <g transform="translate(40,150)">
+            <text x="0" y="0" fill="#7f8bab" font-family="JetBrains Mono" font-size="11">customer wait time</text>
+            <rect x="0" y="16" width="300" height="18" rx="4" fill="#ff8383" opacity="0.55"/>
+            <text x="308" y="30" fill="#ff8383" font-family="JetBrains Mono" font-size="11">before</text>
+            <rect x="0" y="48" width="165" height="18" rx="4" fill="#5eead4"/>
+            <text x="173" y="62" fill="#5eead4" font-family="JetBrains Mono" font-size="11">after — 30–50% faster</text>
+          </g>
+        </svg>
+      </div>
+      <div class="project-body">
+        <div class="project-title-row">
+          <h3>Drop The Queue — Smart E-Commerce Platform</h3>
+          <span class="outcome-badge">30–50% faster wait times</span>
+        </div>
+        <div class="stack-row">
+          <span class="stack-chip">Full Stack Development</span><span class="stack-chip">HTML</span><span class="stack-chip">CSS</span><span class="stack-chip">JavaScript</span>
+        </div>
+        <div class="pcs-grid">
+          <div class="pcs-block problem">
+            <h5>Problem</h5>
+            <p>Local retail stores rely on manual, in-person ordering — customers wait in physical queues with no visibility into order status.</p>
+          </div>
+          <div class="pcs-block solution">
+            <h5>Solution</h5>
+            <p>Designed and deployed a full-stack smart ordering web application that moves ordering online and processes it in real time.</p>
+          </div>
+          <div class="pcs-block">
+            <h5>Key functionality</h5>
+            <ul>
+              <li>Real-time order submission and processing</li>
+              <li>Live queue status for customers and staff</li>
+              <li>Built and deployed as a complete web application</li>
+            </ul>
+          </div>
+          <div class="pcs-block">
+            <h5>Outcome</h5>
+            <p>Reduced customer wait times by <strong>30–50%</strong> through real-time order processing — a direct, measurable improvement for local retail stores.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= EXPERIENCE ================= -->
+<section id="experience" data-label="experience">
+  <div class="wrap">
+    <div class="eyebrow">04 — experience</div>
+    <h2 class="section-title">Training log</h2>
+    <p class="section-lede">Two internships focused on the applied data science pipeline — from foundational training to real-world datasets.</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-head">
+          <h3>Data Science Intern</h3>
+          <span class="tl-date">May 2026 – Jun 2026</span>
+        </div>
+        <div class="tl-org">Thiranex Technologies · Remote</div>
+        <p>Worked on real-world datasets, applying data cleaning, feature engineering, data visualization, and machine learning algorithms to build end-to-end data solutions.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-head">
+          <h3>Data Science &amp; Machine Learning Intern</h3>
+          <span class="tl-date">Jun 2025 – Aug 2025</span>
+        </div>
+        <div class="tl-org">ExcelR (APSCHE Collaboration) · Remote Training</div>
+        <p>Completed intensive training in data preprocessing, exploratory data analysis (EDA), predictive modeling, and supervised/unsupervised machine learning using Python and Scikit-learn.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EDUCATION ================= -->
+<section id="education" data-label="education">
+  <div class="wrap">
+    <div class="eyebrow">05 — education</div>
+    <h2 class="section-title">Academic background</h2>
+    <div class="edu-grid">
+      <div class="edu-card">
+        <div class="yr">2023 – 2027</div>
+        <h4>Raghu Engineering College</h4>
+        <div class="deg">B.Tech, Computer Science Engineering (Data Science) · CGPA 8.65 / 10.0</div>
+        <div class="loc">Visakhapatnam, AP</div>
+      </div>
+      <div class="edu-card">
+        <div class="yr">2021 – 2023</div>
+        <h4>Sri Chaitanya College</h4>
+        <div class="deg">Intermediate (MPC) · 88.8%</div>
+        <div class="loc">Visakhapatnam, AP</div>
+      </div>
+      <div class="edu-card">
+        <div class="yr">2020 – 2021</div>
+        <h4>Bhashyam School</h4>
+        <div class="deg">Secondary School Certificate (SSC) · CGPA 10.0 / 10.0</div>
+        <div class="loc">Visakhapatnam, AP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATIONS ================= -->
+<section id="certifications" data-label="certifications">
+  <div class="wrap">
+    <div class="eyebrow">06 — certifications &amp; achievements</div>
+    <h2 class="section-title">Proof of work</h2>
+    <div class="cert-list">
+      <div class="cert-item"><span class="ic">▹</span> NPTEL — The Joy of Computing Using Python Certification</div>
+      <div class="cert-item"><span class="ic">▹</span> Skillrack Python Programming Certification</div>
+      <div class="cert-item"><span class="ic">▹</span> Geekathon 2025 Coding Competition Participant</div>
+      <div class="cert-item"><span class="ic">▹</span> Data Science Internship Certifications — Thiranex Technologies &amp; ExcelR (APSCHE)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GITHUB ================= -->
+<section id="github" data-label="github">
+  <div class="wrap">
+    <div class="eyebrow">07 — github</div>
+    <h2 class="section-title">Where the code lives</h2>
+    <div class="gh-card">
+      <div>
+        <p style="color:var(--ink-dim); max-width:480px; font-size:15px;">Every project above started as a repo. Clone one, read the commit history, or just browse what I'm building next.</p>
+        <div class="cmd">git clone github.com/vavilapalli-rohith</div>
+      </div>
+      <a class="btn btn-primary" href="https://github.com/vavilapalli-rohith" target="_blank" rel="noopener">Visit GitHub →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<footer id="contact" data-label="contact">
+  <div class="wrap">
+    <div class="eyebrow">08 — contact</div>
+    <h2 class="section-title">Let's build something.</h2>
+    <div class="contact-grid">
+      <p style="color:var(--ink-dim); font-size:16px; max-width:480px;">Open to entry-level roles in Software Engineering, Data Science, AI, and Machine Learning. Based in Visakhapatnam, AP, India — happy to work remote or relocate.</p>
+      <div class="contact-links">
+        <a href="mailto:vavilapallirohithkumar@gmail.com">✉ vavilapallirohithkumar@gmail.com</a>
+        <a href="tel:+919492958267">☎ +91 9492958267</a>
+        <a href="https://linkedin.com/in/rohith-kumar-vavilapalli-117351341" target="_blank" rel="noopener">in linkedin.com/in/rohith-kumar-vavilapalli-117351341</a>
+        <a href="https://github.com/vavilapalli-rohith" target="_blank" rel="noopener">⌥ github.com/vavilapalli-rohith</a>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>© 2026 Rohith Kumar Vavilapalli</span>
+      <span>Visakhapatnam, Andhra Pradesh, India</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // typewriter roles
+  const roles = ["Software Developer","Python Developer","Data Scientist","AI/ML Engineer","Computer Vision Enthusiast"];
+  const el = document.getElementById('typedRole');
+  const cursor = el.querySelector('.cursor');
+  let ri = 0, ci = 0, deleting = false;
+  function tick(){
+    const word = roles[ri];
+    if(!deleting){
+      ci++;
+      if(ci > word.length){ deleting = true; setTimeout(tick, 1200); return; }
+    } else {
+      ci--;
+      if(ci < 0){ deleting = false; ri = (ri+1) % roles.length; ci = 0; }
+    }
+    el.firstChild.nodeValue = word.slice(0, Math.max(ci,0));
+    setTimeout(tick, deleting ? 45 : 85);
+  }
+  el.insertBefore(document.createTextNode(""), cursor);
+  tick();
+
+  // neural mesh visual
+  (function(){
+    const svgNS = "http://www.w3.org/2000/svg";
+    const nodesG = document.getElementById('meshNodes');
+    const edgesG = document.getElementById('meshEdges');
+    const pts = [];
+    for(let i=0;i<16;i++){
+      pts.push({x: 30 + Math.random()*340, y: 30 + Math.random()*340});
+    }
+    pts.forEach((p,i)=>{
+      for(let j=i+1;j<pts.length;j++){
+        const q = pts[j];
+        const d = Math.hypot(p.x-q.x, p.y-q.y);
+        if(d < 130){
+          const line = document.createElementNS(svgNS,'line');
+          line.setAttribute('x1',p.x); line.setAttribute('y1',p.y);
+          line.setAttribute('x2',q.x); line.setAttribute('y2',q.y);
+          line.setAttribute('opacity', (1 - d/130).toFixed(2));
+          edgesG.appendChild(line);
+        }
+      }
+    });
+    pts.forEach((p,i)=>{
+      const c = document.createElementNS(svgNS,'circle');
+      c.setAttribute('cx',p.x); c.setAttribute('cy',p.y);
+      c.setAttribute('r', 3 + (i%3));
+      c.setAttribute('fill', i%3===0 ? '#ffb454' : (i%3===1 ? '#5eead4' : '#7fb2ff'));
+      c.style.animation = `pulseNode ${2+Math.random()*2}s ease-in-out ${Math.random()*2}s infinite`;
+      nodesG.appendChild(c);
+    });
+    const style = document.createElement('style');
+    style.textContent = `@keyframes pulseNode{0%,100%{opacity:.55;} 50%{opacity:1;}}`;
+    document.head.appendChild(style);
+  })();
+
+  // progress rail
+  (function(){
+    const sections = Array.from(document.querySelectorAll('section, footer#contact'));
+    const track = document.querySelector('.rail-track');
+    const fill = document.getElementById('railFill');
+    if(!track) return;
+    sections.forEach((s)=>{
+      const node = document.createElement('div');
+      node.className = 'rail-node';
+      node.dataset.target = s.id;
+      const tip = document.createElement('span');
+      tip.className = 'tip';
+      tip.textContent = s.dataset.label || s.id;
+      node.appendChild(tip);
+      node.addEventListener('click', ()=> s.scrollIntoView({behavior:'smooth'}));
+      track.appendChild(node);
+    });
+    function layout(){
+      const nodes = track.querySelectorAll('.rail-node');
+      const total = sections.length - 1;
+      sections.forEach((s,i)=>{
+        const pct = total ? (i/total)*100 : 0;
+        nodes[i].style.top = pct + '%';
+      });
+    }
+    layout();
+    window.addEventListener('resize', layout);
+
+    function onScroll(){
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY;
+      const max = doc.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, (scrollTop/max)*100) : 0;
+      fill.style.height = pct + '%';
+
+      let activeIdx = 0;
+      sections.forEach((s,i)=>{
+        const r = s.getBoundingClientRect();
+        if(r.top < window.innerHeight*0.5) activeIdx = i;
+      });
+      track.querySelectorAll('.rail-node').forEach((n,i)=>{
+        n.classList.toggle('active', i===activeIdx);
+      });
+    }
+    document.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  })();
+</script>
+
+</body>
+</html>
